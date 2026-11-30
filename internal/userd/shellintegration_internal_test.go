@@ -7,19 +7,22 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// testPath is an environment variable a shell is started with.
+const testPath = "PATH=/bin"
+
 func TestShellIntegrationZsh(t *testing.T) {
 	s := newShellIntegration(t.TempDir())
-	args, env, err := s.apply("/bin/zsh", nil, []string{"PATH=/bin", "ZDOTDIR=/home/u/.config/zsh"})
+	args, env, err := s.apply("/bin/zsh", nil, []string{testPath, "ZDOTDIR=/home/u/.config/zsh"})
 	require.NoError(t, err)
 	require.Empty(t, args)
 	zdotdir := filepath.Join(s.dir, "zsh")
-	require.Equal(t, []string{"PATH=/bin", "DESKCONN_ZDOTDIR=/home/u/.config/zsh", "ZDOTDIR=" + zdotdir}, env)
+	require.Equal(t, []string{testPath, "DESKCONN_ZDOTDIR=/home/u/.config/zsh", "ZDOTDIR=" + zdotdir}, env)
 	require.FileExists(t, filepath.Join(zdotdir, ".zshenv"))
 
 	// No ZDOTDIR of the user's: none to put back.
-	_, env, err = s.apply("/bin/zsh", nil, []string{"PATH=/bin"})
+	_, env, err = s.apply("/bin/zsh", nil, []string{testPath})
 	require.NoError(t, err)
-	require.Equal(t, []string{"PATH=/bin", "ZDOTDIR=" + zdotdir}, env)
+	require.Equal(t, []string{testPath, "ZDOTDIR=" + zdotdir}, env)
 }
 
 func TestShellIntegrationLeavesOthers(t *testing.T) {
